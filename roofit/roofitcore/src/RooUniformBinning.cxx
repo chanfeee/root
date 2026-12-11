@@ -30,6 +30,7 @@ e.g. the binning of class RooBinning.
 #include <RooFit/CodegenContext.h>
 #include <RooMsgService.h>
 
+#include <algorithm>
 #include <ostream>
 
 using std::endl;
@@ -79,16 +80,18 @@ void RooUniformBinning::setRange(double xlo, double xhi)
 ////////////////////////////////////////////////////////////////////////////////
 /// Return the index of the bin that encloses 'x'
 
-void RooUniformBinning::binNumbers(double const * x, int * bins, std::size_t n, int coef) const
+void RooUniformBinning::binNumbers(double const *x, int *bins, std::size_t n, int coef) const
 {
-  const double oneOverW = 1./_binw;
+   const double oneOverW = 1. / _binw;
 
-  for(std::size_t i = 0; i < n; ++i) {
-    bins[i] += coef * (x[i] >= _xhi ? _nbins - 1 : std::max(0, int((x[i] - _xlo)*oneOverW)));
-  }
+   for (std::size_t i = 0; i < n; ++i) {
+      // Rounding can put a value just below the upper edge in bin _nbins.
+      const double last = _nbins - 1;
+      // Route NaNs to overflow as TAxis does. Weight evaluation handles them before bin lookup.
+      const double bin = x[i] <= _xlo ? 0. : !(x[i] < _xhi) ? last : std::min(last, (x[i] - _xlo) * oneOverW);
+      bins[i] += coef * static_cast<int>(bin);
+   }
 }
-
-
 
 ////////////////////////////////////////////////////////////////////////////////
 /// Return the central value of the 'i'-th fit bin
