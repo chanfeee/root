@@ -25,7 +25,7 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -Dminimal=ON -Droofit=ON -Dtesting=ON -Druntime_cxxmodules=OFF \
-            -DLLVM_PARALLEL_LINK_JOBS=1
+            -Ddaos=OFF -Ddaos_mock=OFF -DLLVM_PARALLEL_LINK_JOBS=1
 
       - name: Build RooFit and the RooFitCore tests
         run: cmake --build build --parallel 2 --target RooFit testRooFitCore
